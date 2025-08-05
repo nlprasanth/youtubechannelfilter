@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none';">
+  <title>YouTube Channel Filter - Enhanced</title>
+  <style>
+    body {
+      width: 380px;
+      padding: 0;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fa;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #c00 0%, #900 100%);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .header h2 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .header .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .container {
+      padding: 16px;
+    }
+    
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .section h3 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .toggle-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    
+    .toggle-section label {
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .toggle-section input[type="checkbox"] {
+      margin-right: 8px;
+      transform: scale(1.2);
+    }
+    
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #c00;
+      box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.1);
+    }
+    
+    button {
+      padding: 10px 16px;
+      background-color: #c00;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    
+    button:hover {
+      background-color: #900;
+    }
+    
+    .detect-btn {
+      background: linear-gradient(135deg, #0a7 0%, #085 100%);
+      width: 100%;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .detect-btn:hover {
+      background: linear-gradient(135deg, #085 0%, #063 100%);
+    }
+    
+    .channels-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .channels-list ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .channel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      background: #fafafa;
+      margin-bottom: 4px;
+      border-radius: 4px;
+    }
+    
+    .channel-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    
+    .channel-name {
+      font-size: 13px;
+      color: #333;
+      flex: 1;
+      margin-right: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .remove-btn {
+      background-color: #dc3545;
+      padding: 6px 10px;
+      font-size: 12px;
+      min-width: auto;
+    }
+    
+    .remove-btn:hover {
+      background-color: #c82333;
+    }
+    
+    .status {
+      font-size: 12px;
+      color: #666;
+      padding: 8px 12px;
+      background: #e9ecef;
+      border-radius: 4px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+    
+    .info-item {
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    
+    .info-item .value {
+      font-weight: 600;
+      color: #c00;
+      font-size: 16px;
+    }
+    
+    .info-item .label {
+      color: #666;
+      margin-top: 2px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      color: #666;
+      padding: 24px;
+      font-size: 13px;
+    }
+    
+    .mode-info {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #555;
+    }
+    
+    .mode-info ul {
+      margin: 8px 0;
+      padding-left: 16px;
+    }
+    
+    .mode-info li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>YouTube Channel Filter</h2>
+    <div class="subtitle">Enhanced with Smart Detection</div>
+  </div>
+  
+  <div class="container">
+    <!-- Subscription Detection Section -->
+    <div class="section">
+      <div class="toggle-section">
+        <label>
+          <input type="checkbox" id="useSubscriptions" checked>
+          Auto-detect my subscriptions
+        </label>
+      </div>
+      <button class="detect-btn" id="detectChannels">
+        🔄 <span>Detect Subscriptions Now</span>
+      </button>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="value" id="detectedCount">0</div>
+          <div class="label">Detected</div>
+        </div>
+        <div class="info-item">
+          <div class="value" id="allowedCount">0</div>
+          <div class="label">Manual</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Manual Channel Addition -->
+    <div class="section">
+      <h3>Add Channel Manually</h3>
+      <div class="input-group">
+        <input type="text" id="channelInput" placeholder="Channel name or YouTube URL">
+        <button id="addChannel">Add</button>
+      </div>
+      
+      <div class="channels-list">
+        <ul id="channelsList"></ul>
+      </div>
+    </div>
+    
+    <!-- Filtering Information -->
+    <div class="section">
+      <h3>How It Works</h3>
+      <div class="mode-info">
+        <strong>🏠 Home Page:</strong>
+        <ul>
+          <li>Regular videos: Subscribed channels only</li>
+          <li>Shorts: Subscribed + manual channels</li>
+        </ul>
+        
+        <strong>🔍 Search Results:</strong>
+        <ul>
+          <li>Shows subscribed OR manual channels</li>
+        </ul>
+        
+        <strong>🎬 Shorts Page:</strong>
+        <ul>
+          <li>Shows subscribed + manual channels</li>
+        </ul>
+        
+        <strong>🚫 Always Blocked:</strong>
+        <ul>
+          <li>All sponsored & promoted content</li>
+          <li>Shopping & merchandise elements</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="status" id="status">Ready</div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
